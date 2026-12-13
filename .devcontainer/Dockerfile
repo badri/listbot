@@ -1,11 +1,11 @@
 # Claude Code for Listbot, isolated from the host's Claude settings, plugins and memory.
-# Only the repo (/work) and the DeepSeek key file (read-only) come in from the host.
+# Only the repo (/listbot) and the DeepSeek key file (read-only) come in from the host.
 FROM node:24-bookworm-slim
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends git ca-certificates curl ripgrep jq less procps \
   && rm -rf /var/lib/apt/lists/* \
-  && git config --system --add safe.directory /work
+  && git config --system --add safe.directory /listbot
 
 # Same Claude Code version as the Mac when this was written; bump on purpose, not by accident.
 ARG CLAUDE_CODE_VERSION=2.1.346
@@ -30,5 +30,7 @@ RUN npm install -g --no-audit --no-fund "bun@${BUN_VERSION}" && npm cache clean 
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/listbot-entrypoint
 
 USER node
-WORKDIR /work
+# claude-mem installs its hook launcher here; without it on PATH every hook fails to spawn.
+ENV PATH=/home/node/.local/bin:$PATH
+WORKDIR /listbot
 ENTRYPOINT ["listbot-entrypoint"]

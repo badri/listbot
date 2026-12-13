@@ -7,8 +7,10 @@ cd "$(dirname "$0")/.."
 key="${DEEPSEEK_KEY_FILE:-$HOME/.config/deepseek/api_key}"
 [ -s "$key" ] || { echo "No DeepSeek key at $key (see build-log/setup.md)" >&2; exit 1; }
 docker build -q -t listbot-claude .devcontainer >/dev/null
-exec docker run --rm -it --name "listbot-claude-$$" \
-  -v "$PWD:/work" \
+# -t only with a real terminal, so scripts can run e.g. `bin/claude-box -p "..."`.
+tty=-i; [ -t 0 ] && [ -t 1 ] && tty=-it
+exec docker run --rm $tty --name "listbot-claude-$$" \
+  -v "$PWD:/listbot" \
   -v listbot-claude-home:/home/node \
   -v "$key:/home/node/.config/deepseek/api_key:ro" \
   -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_COMMITTER_NAME="$(git config user.name)" \

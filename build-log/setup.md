@@ -33,7 +33,11 @@ else keeps using your Claude subscription.
      (api-docs.deepseek.com/quick_start/agent_integrations/claude_code).
 4. Check: start `claude` in the repo, run `/status`, and confirm the base URL
    and model. Then run one small task that reads a file and runs a command,
-   to prove tool use works. `[verify]`
+   to prove tool use works. Verified day 1: `claude -p` read `AGENTS.md`, ran
+   `git log`, and answered correctly in 1.8 seconds on `deepseek-flash[1m]`.
+   Claude Code warns `unrecognized_model` for the name; harmless so far.
+   Its cost figure (`total_cost_usd`) is priced as a Claude model, so ignore
+   it and read cost from DeepSeek's usage page.
 
 ## 1b. Run it in a container
 
@@ -45,7 +49,7 @@ doesn't see theirs.
   version) and `br` (checksum-verified release binary). Nothing else.
 - `bin/claude-box`: builds the image if needed and starts `claude` in it.
   Extra arguments pass through to `claude`.
-- What the container gets from the Mac: the repo at `/work`, the DeepSeek key
+- What the container gets from the Mac: the repo at `/listbot`, the DeepSeek key
   file (read-only), and your git name and email for commits. No GitHub
   credentials, so pushing happens from the Mac.
 - The container's own home folder (`~/.claude` with its settings, history and
@@ -53,7 +57,13 @@ doesn't see theirs.
   restarts. Delete the volume to start clean.
 - Requires Docker. On a Mac, OrbStack or Docker Desktop.
 
-Run: `bin/claude-box`. `[verify]`
+Run: `bin/claude-box`. Extra arguments go to `claude`, and it works from
+scripts too (`bin/claude-box -p "..."`): it only asks Docker for a terminal
+when there is one. Verified day 1.
+
+The repo is mounted at `/listbot`, not a generic path like `/work`: tools
+name things after the folder (claude-mem's project, the default beads
+prefix).
 
 ## 2. Beads, for planning and tracking
 
@@ -98,9 +108,17 @@ sees this project.
      - `CLAUDE_MEM_OPENAI_COMPAT_API_KEY`: copied from the key file, so the
        file on the Mac stays the only place the key is managed
      - `CLAUDE_MEM_CHROMA_ENABLED`: `false` (no vector search, no Python)
-3. Check: `npx claude-mem status` inside the container says "Worker is
-   running" (verified day 1, port 37700). A real summary needs the real key.
-   `[verify]`
-4. The container's Claude Code has no subscription login at all, so anything
+3. Gotcha (hit on day 1): claude-mem puts its hook launcher in
+   `~/.local/bin`, which wasn't on the container's `PATH`. Every hook failed
+   with `Executable not found in $PATH: "claude-mem"` and nothing was
+   recorded. Fix: `ENV PATH=/home/node/.local/bin:$PATH` in the Dockerfile.
+   Find this kind of failure with `claude -p "..." --debug`, then read the
+   newest file in `~/.claude/debug/`.
+4. Check: after a session, claude-mem's log shows a call to `deepseek-flash`
+   through the OpenAI-compatible endpoint and a stored observation (verified
+   day 1: 2,651 tokens in, 621 out). One-shot `claude -p` runs exit before
+   the end-of-session summary; interactive sessions should produce one.
+   `[verify: summary in an interactive session]`
+5. The container's Claude Code has no subscription login at all, so anything
    that tries to use Claude instead of DeepSeek fails rather than billing the
    subscription.
