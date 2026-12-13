@@ -4,11 +4,11 @@ An email list tool built for agents first: subscribers, tags, signup forms,
 broadcasts and drip sequences, used through an API and MCP tools, with a small
 UI for humans.
 
-It's being built in public in seven days (2026-12-13 to 2026-12-19) for about
+It's being built in public in seven days for about
 $20 in total, with Claude Code running on DeepSeek V4.1 Flash. The story:
 [Cloning ConvertKit in 7 Days on a $20 Budget](https://lakshminp.com/2026/12/convertkit-clone-20-dollar-budget/).
 
-**Status:** day 1. Nothing to run yet.
+**Status:** setting up. Nothing to run yet.
 
 ## Follow along
 

@@ -2,7 +2,7 @@
 
 An agents-first email list tool: subscribers, tags, signup forms, broadcasts,
 drip sequences and billing. Agents use it through an API and MCP tools; humans
-get a minimal UI. Built in seven days (2026-12-13 to 2026-12-19) for about $20
+get a minimal UI. Built in seven days for about $20
 in total, in public. Domain: listbot.dev.
 
 ## Rules
