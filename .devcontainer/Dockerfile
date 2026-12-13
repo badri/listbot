@@ -22,5 +22,13 @@ RUN set -e; f="br-${BR_VERSION}-linux_${TARGETARCH}.tar.gz"; cd /tmp \
   && mkdir x && tar -xzf "$f" -C x && install -m 0755 "$(find x -type f -name br | head -1)" /usr/local/bin/br \
   && rm -rf /tmp/* && br --version
 
+# Bun runs claude-mem's background worker. claude-mem itself is installed at first start
+# (entrypoint.sh), because ~/.claude lives in a volume that would hide anything baked here.
+ARG BUN_VERSION=1.4.5
+RUN npm install -g --no-audit --no-fund "bun@${BUN_VERSION}" && npm cache clean --force && bun --version
+
+COPY --chmod=0755 entrypoint.sh /usr/local/bin/listbot-entrypoint
+
 USER node
 WORKDIR /work
+ENTRYPOINT ["listbot-entrypoint"]

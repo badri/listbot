@@ -70,7 +70,7 @@ session, human or agent, sees the same plan.
 4. Gotcha (hit on day 1): a database made by an older `br` on the Mac
    (0.1.34) was refused by 0.7.6 in the container, and the prefix was stored
    only in that database. Fix: one `br` version per repo, the container's.
-4. The loop: write the plan in `docs/PLAN.md`, turn it into beads with
+5. The loop: write the plan in `docs/PLAN.md`, turn it into beads with
    dependencies, `br ready` to pick the next one, do it, commit, close it.
 
 ## 3. claude-mem, for memory across sessions
@@ -78,17 +78,29 @@ session, human or agent, sees the same plan.
 claude-mem records what happens in each session and loads a short summary at
 the start of the next one.
 
-**Left out of this build, on purpose.** Reasons:
+It runs inside the container only, with its summarizer on DeepSeek, so memory
+work lands on the same bill as the sessions and the Mac's claude-mem never
+sees this project.
 
-- claude-mem compresses sessions with its own model, set in
-  `~/.claude-mem/settings.json` (`CLAUDE_MEM_PROVIDER`, `CLAUDE_MEM_MODEL`).
-  On the Mac that's Claude Haiku on the subscription, so it would put part of
-  the work outside the DeepSeek bill.
-- The container is meant to start with nothing from the Mac's setup.
-- A seven-day build already has memory in the repo: beads say what's next,
-  `build-log/notes.md` says what happened, the git log is the timeline, and
-  `AGENTS.md` holds the rules. Every session reads them.
-
-Add it if sessions keep losing context (the sign: explaining the same thing
-twice). Then install it inside the container only, with its model pointed at
-DeepSeek, so the cost stays on the receipt. `[verify: install steps]`
+1. Bun 1.4.5 is installed in the image; claude-mem's background worker runs
+   on it.
+2. `.devcontainer/entrypoint.sh` runs at every container start:
+   - First start only: `claude plugin marketplace add thedotmack/claude-mem`
+     and `claude plugin install claude-mem@thedotmack` (17.4.0 on day 1). The
+     plugin lands in the volume, so later starts skip this.
+   - Every start: writes these into `~/.claude-mem/settings.json`, keeping
+     anything else claude-mem stored there:
+     - `CLAUDE_MEM_PROVIDER`: `openai-compatible` (claude-mem has a DeepSeek
+       preset for this provider)
+     - `CLAUDE_MEM_OPENAI_COMPAT_BASE_URL`: `https://api.deepseek.com/v1`
+     - `CLAUDE_MEM_OPENAI_COMPAT_MODEL`: `deepseek-flash` (the preset's default
+       is `deepseek-chat`)
+     - `CLAUDE_MEM_OPENAI_COMPAT_API_KEY`: copied from the key file, so the
+       file on the Mac stays the only place the key is managed
+     - `CLAUDE_MEM_CHROMA_ENABLED`: `false` (no vector search, no Python)
+3. Check: `npx claude-mem status` inside the container says "Worker is
+   running" (verified day 1, port 37700). A real summary needs the real key.
+   `[verify]`
+4. The container's Claude Code has no subscription login at all, so anything
+   that tries to use Claude instead of DeepSeek fails rather than billing the
+   subscription.
