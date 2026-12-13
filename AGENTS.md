@@ -10,6 +10,9 @@ in total, in public. Domain: listbot.dev.
 - **Model:** every session runs Claude Code on DeepSeek V4.1 Flash, wired in
   `.claude/settings.json`. Every model slot points at `deepseek-flash`. Never
   map a slot to `deepseek-v4-pro` (about 13x the price).
+- **Sessions run in the container:** start them with `bin/claude-box` (see
+  `build-log/setup.md`). Run `br` inside the container too: the Mac's `br` is
+  an older version and must not touch `.beads/`.
 - **No secrets in the repo.** Keys live in files under `~/.config/` or in
   `.dev.vars` (ignored by git). Never print a key.
 - **Work from beads.** Plan in `docs/PLAN.md`, turn the plan into beads (`br`),

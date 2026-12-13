@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Start Claude Code for Listbot inside a container. Extra arguments go to claude.
+# The container gets the repo and the DeepSeek key, nothing else from the host:
+# its ~/.claude (settings, logins, plugins, history) lives in the listbot-claude-home volume.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+key="${DEEPSEEK_KEY_FILE:-$HOME/.config/deepseek/api_key}"
+[ -s "$key" ] || { echo "No DeepSeek key at $key (see build-log/setup.md)" >&2; exit 1; }
+docker build -q -t listbot-claude .devcontainer >/dev/null
+exec docker run --rm -it --name "listbot-claude-$$" \
+  -v "$PWD:/work" \
+  -v listbot-claude-home:/home/node \
+  -v "$key:/home/node/.config/deepseek/api_key:ro" \
+  -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_COMMITTER_NAME="$(git config user.name)" \
+  -e GIT_AUTHOR_EMAIL="$(git config user.email)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
+  listbot-claude claude "$@"

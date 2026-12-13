@@ -4,3 +4,4 @@ node_modules/
 .env*
 .beads/*.db*
 .DS_Store
+.beads/.br_recovery/
